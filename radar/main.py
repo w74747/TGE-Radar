@@ -18,6 +18,7 @@ from .telegram import Telegram
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("radar")
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 
 class Radar:
@@ -42,6 +43,7 @@ class Radar:
                                              self.s.top10_red, self.s.top10_yellow)
                 msg += "\n\n" + rep.summary_ar()
             await self.tg.send(msg)
+        log.info("alpha: %d tokens, %d events", len(tokens), len(events))
         self.stats["alpha"] = f"{len(tokens)} توكن، آخر فحص {time.strftime('%H:%M:%S')}"
         return len(events)
 
@@ -50,6 +52,7 @@ class Radar:
         hits = announcements.diff(self.store, items, self.s.keywords, self._silent(announcements.SOURCE))
         for h in hits:
             await self.tg.send(announcements.format_hit(h))
+        log.info("announce: %d items, %d hits", len(items), len(hits))
         self.stats["announce"] = f"{len(items)} إعلان، آخر فحص {time.strftime('%H:%M:%S')}"
         return len(hits)
 
