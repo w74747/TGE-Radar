@@ -27,7 +27,7 @@ class Settings:
     unlock_check_interval: int = field(default_factory=lambda: int(_env("UNLOCK_INTERVAL", "3600")))
 
     # Optional X (Twitter) API v2 bearer token — reading timelines needs a paid X API tier
-    x_bearer: str = field(default_factory=lambda: _env("X_BEARER_TOKEN"))
+    x_bearer: str = field(default_factory=lambda: _env("X_BEARER_TOKEN").removeprefix("Bearer ").strip().strip('"').strip("'"))
     x_accounts: list[str] = field(default_factory=lambda: _list("X_ACCOUNTS", "BinanceWallet,binance"))
 
     # Keywords that mark an announcement / post as an early-access opportunity

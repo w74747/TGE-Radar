@@ -80,7 +80,8 @@ class Radar:
                 backoff = interval
             except Exception as e:
                 log.warning("%s failed: %s", name, e)
-                self.stats[name] = f"خطأ: {type(e).__name__}"
+                code = getattr(getattr(e, "response", None), "status_code", None)
+                self.stats[name] = f"خطأ: {type(e).__name__}" + (f" ({code})" if code else "")
                 backoff = min(backoff * 2, 1800)
             await asyncio.sleep(backoff)
 
