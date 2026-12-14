@@ -52,3 +52,7 @@ def diff(store, posts: list[dict], keywords: list[str], silent: bool, excludes: 
 def format_hit(p: dict) -> str:
     return (f"<b>𝕏 @{p['account']}</b>\n{p['text'][:600]}\n"
             f"https://x.com/{p['account']}/status/{p['id']}")
+
+
+def url(p: dict) -> str:
+    return f"https://x.com/{p['account']}/status/{p['id']}"

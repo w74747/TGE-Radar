@@ -46,6 +46,11 @@ class Settings:
         "nba,ballersquad,leaderboard,giveaway,quiz,red packet",
     ))
 
+    # Your current Binance Alpha Points (also settable with /mypoints). 0 = only no-points opportunities
+    my_points: int = field(default_factory=lambda: int(_env("MY_ALPHA_POINTS", "0")))
+    # Alert on every new Alpha token listing (noisy; off by default)
+    alpha_new_alerts: bool = field(default_factory=lambda: _env("ALPHA_NEW_ALERTS", "0") == "1")
+
     # Risk thresholds
     top10_red: float = field(default_factory=lambda: float(_env("TOP10_RED_PCT", "60")))
     top10_yellow: float = field(default_factory=lambda: float(_env("TOP10_YELLOW_PCT", "35")))

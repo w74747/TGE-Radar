@@ -52,3 +52,7 @@ def format_hit(a: dict) -> str:
     url = f"https://www.binance.com/en/support/announcement/{a['code']}" if a.get("code") else ""
     return (f"<b>📢 إعلان Binance مهم</b>\n{a['title']}\n"
             f"الكلمات: {', '.join(a['keywords'])}\n{url}")
+
+
+def url(a: dict) -> str:
+    return f"https://www.binance.com/en/support/announcement/{a['code']}" if a.get("code") else ""

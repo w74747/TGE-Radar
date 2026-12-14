@@ -20,14 +20,19 @@ class Telegram:
     def enabled(self) -> bool:
         return bool(self.token and self.chat_id)
 
-    async def send(self, text: str, chat_id: str | None = None) -> None:
+    async def send(self, text: str, chat_id: str | None = None,
+                   buttons: list[tuple[str, str]] | None = None) -> None:
+        """buttons: [(label, https_url), ...] shown as one row of inline URL buttons."""
         if not self.enabled:
-            print("\n----- ALERT -----\n" + text)
+            print("\n----- ALERT -----\n" + text + ("\n" + str(buttons) if buttons else ""))
             return
+        payload = {"chat_id": chat_id or self.chat_id, "text": text[:4000],
+                   "parse_mode": "HTML", "disable_web_page_preview": True}
+        btns = [{"text": t, "url": u} for t, u in (buttons or []) if u and u.startswith("https://")]
+        if btns:
+            payload["reply_markup"] = {"inline_keyboard": [btns]}
         try:
-            r = await self.client.post(f"{self.base}/sendMessage", timeout=20, json={
-                "chat_id": chat_id or self.chat_id, "text": text[:4000],
-                "parse_mode": "HTML", "disable_web_page_preview": True})
+            r = await self.client.post(f"{self.base}/sendMessage", timeout=20, json=payload)
             if r.status_code != 200:
                 log.warning("telegram send failed %s %s", r.status_code, r.text[:200])
         except Exception as e:
