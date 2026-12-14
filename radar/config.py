@@ -30,11 +30,20 @@ class Settings:
     x_bearer: str = field(default_factory=lambda: _env("X_BEARER_TOKEN").removeprefix("Bearer ").strip().strip('"').strip("'"))
     x_accounts: list[str] = field(default_factory=lambda: _list("X_ACCOUNTS", "BinanceWallet,binance"))
 
-    # Keywords that mark an announcement / post as an early-access opportunity
+    # Keywords that mark an announcement / post as an early-access opportunity.
+    # Kept specific on purpose: generic words like "binance wallet" match almost every post.
     keywords: list[str] = field(default_factory=lambda: _list(
         "KEYWORDS",
-        "pre-tge,pre tge,exclusive tge,tge,binance wallet,binance alpha,alpha points,"
-        "booster,launchpool,hodler airdrop,megadrop,airdrop,prime sale",
+        "pre-tge,pre tge,exclusive tge,tge event,token generation,alpha points,booster,"
+        "launchpool,hodler airdrop,megadrop,airdrop,prime sale,binance alpha will,"
+        "will be the first platform",
+    ))
+    # Phrases that disqualify a post even if a keyword matched (maintenance, disclaimers, games)
+    excludes: list[str] = field(default_factory=lambda: _list(
+        "EXCLUDE_KEYWORDS",
+        "prediction market,system upgrade,integration upgrade,maintenance,scheduled upgrade,"
+        "not provided by,not under the supervision,has been completed,resumed normal,"
+        "nba,ballersquad,leaderboard,giveaway,quiz,red packet",
     ))
 
     # Risk thresholds

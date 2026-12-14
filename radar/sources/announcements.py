@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import httpx
 
+from ..filters import match
+
 URL = "https://www.binance.com/bapi/composite/v1/public/cms/article/list/query"
 SOURCE = "announce"
 # 48 = New Cryptocurrency Listing, 49 = Latest Binance News, 93 = Latest Activities
@@ -33,14 +35,14 @@ def matches(title: str, keywords: list[str]) -> list[str]:
     return [k for k in keywords if k.lower() in low]
 
 
-def diff(store, items: list[dict], keywords: list[str], silent: bool) -> list[dict]:
+def diff(store, items: list[dict], keywords: list[str], silent: bool, excludes: list[str] = ()) -> list[dict]:
     hits = []
     for a in items:
         key = str(a.get("id") or a.get("code"))
         if store.is_seen(SOURCE, key):
             continue
         store.upsert(SOURCE, key, a)
-        kw = matches(a["title"], keywords)
+        kw = match(a["title"], keywords, list(excludes))
         if kw and not silent:
             hits.append({**a, "keywords": kw})
     return hits

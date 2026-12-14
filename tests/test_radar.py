@@ -137,3 +137,17 @@ def test_unlock_alert_sequence():
     due = commands.due_unlock_alerts(rows, today=date(2027, 1, 8))
     assert due[0][1] == ["notified_3d"] and "بعد 2 يوم" in due[0][2]
     assert commands.due_unlock_alerts(rows, today=date(2027, 1, 1)) == []
+
+
+def test_x_noise_filtered():
+    from radar.sources import x_feed
+    s = Settings()
+    posts = [
+        {"id": "1", "account": "BinanceWallet", "text": "Binance Wallet Prediction Markets will undergo scheduled integration upgrade on Dec 14"},
+        {"id": "2", "account": "BinanceWallet", "text": "Prediction Markets are not provided by Binance ADGM entities ... Binance Wallet Services"},
+        {"id": "3", "account": "BinanceWallet", "text": "#BallerSquad S1 is LIVE on Binance Wallet! top 100 on the leaderboard share 30,000 USDT"},
+        {"id": "4", "account": "BinanceWallet", "text": "Binance Wallet Exclusive TGE: $ABC goes live Dec 16. You need 200 Alpha Points to join"},
+        {"id": "5", "account": "binance", "text": "Binance HODLer Airdrops: XYZ"},
+    ]
+    hits = x_feed.diff(Store(":memory:"), posts, s.keywords, False, s.excludes)
+    assert [h["id"] for h in hits] == ["4", "5"]

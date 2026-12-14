@@ -6,6 +6,8 @@ from __future__ import annotations
 
 import httpx
 
+from ..filters import match
+
 API = "https://api.x.com/2"
 SOURCE = "x"
 
@@ -35,14 +37,13 @@ async def fetch(client: httpx.AsyncClient, bearer: str, accounts: list[str], cac
     return out
 
 
-def diff(store, posts: list[dict], keywords: list[str], silent: bool) -> list[dict]:
+def diff(store, posts: list[dict], keywords: list[str], silent: bool, excludes: list[str] = ()) -> list[dict]:
     hits = []
     for p in posts:
         if store.is_seen(SOURCE, p["id"]):
             continue
         store.upsert(SOURCE, p["id"], p)
-        low = p["text"].lower()
-        kw = [k for k in keywords if k.lower() in low]
+        kw = match(p["text"], keywords, list(excludes))
         if kw and not silent:
             hits.append({**p, "keywords": kw})
     return hits

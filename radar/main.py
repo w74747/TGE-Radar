@@ -49,7 +49,7 @@ class Radar:
 
     async def announce_once(self) -> int:
         items = await announcements.fetch(self.client)
-        hits = announcements.diff(self.store, items, self.s.keywords, self._silent(announcements.SOURCE))
+        hits = announcements.diff(self.store, items, self.s.keywords, self._silent(announcements.SOURCE), self.s.excludes)
         for h in hits:
             await self.tg.send(announcements.format_hit(h))
         log.info("announce: %d items, %d hits", len(items), len(hits))
@@ -58,7 +58,7 @@ class Radar:
 
     async def x_once(self) -> int:
         posts = await x_feed.fetch(self.client, self.s.x_bearer, self.s.x_accounts, self._x_cache)
-        hits = x_feed.diff(self.store, posts, self.s.keywords, self._silent(x_feed.SOURCE))
+        hits = x_feed.diff(self.store, posts, self.s.keywords, self._silent(x_feed.SOURCE), self.s.excludes)
         for h in hits:
             await self.tg.send(x_feed.format_hit(h))
         self.stats["x"] = f"{len(posts)} تغريدة، آخر فحص {time.strftime('%H:%M:%S')}"
